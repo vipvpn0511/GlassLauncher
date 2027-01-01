@@ -24,24 +24,35 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build optimized release APK
-        run: gradle --no-daemon assembleRelease
+      - name: Build complete installable release APK
+        run: gradle --no-daemon clean assembleRelease
+      - name: Verify APK signature and package
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          unzip -t "$APK"
+          echo "APK_BYTES=$(stat -c%s "$APK")"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GlassLauncher-release
-          path: app/build/outputs/apk/release/*.apk
+          name: GlassLauncher-full-release
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish direct APK release
         if: github.ref == 'refs/heads/feature/smart-glass-home'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.1-music-orb
-          name: GlassLauncher Music Orb 0.1.1
+          tag_name: v0.1.2-full-install
+          name: GlassLauncher 0.1.2 Full Install
           body: |
-            GlassLauncher optimized release APK with Music Orb, media controls, battery percentage, and saved glass transparency.
-            Built from feature/smart-glass-home.
-          files: app/build/outputs/apk/release/*.apk
+            Full unshrunk Android APK for direct installation.
+            APK signature verification and ZIP integrity checks run in CI.
+            Signed with the Android debug certificate for personal sideload testing.
+          files: app/build/outputs/apk/release/app-release.apk
           overwrite_files: true
           make_latest: true
         env:
