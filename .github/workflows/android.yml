@@ -41,7 +41,7 @@ jobs:
           body: |
             GlassLauncher optimized release APK with Music Orb, media controls, battery percentage, and saved glass transparency.
             Built from feature/smart-glass-home.
-          files: app/build/outputs/apk/debug/*.apk
+          files: app/build/outputs/apk/release/*.apk
           overwrite_files: true
           make_latest: true
         env:
