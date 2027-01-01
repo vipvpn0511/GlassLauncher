@@ -3,6 +3,7 @@ package com.mobileali.glasslauncher
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.BroadcastReceiver
+import android.provider.Settings
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -30,6 +31,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -107,6 +113,7 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
     var query by remember { mutableStateOf(TextFieldValue("")) }
     var showAll by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    val music = MusicSessionBridge.snapshot
     var glass by remember { mutableFloatStateOf(prefs.getFloat("glass_alpha", 0.52f)) }
     val filtered = remember(apps, query.text) {
         apps.filter { it.label.contains(query.text, ignoreCase = true) }
@@ -201,14 +208,38 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
                         .border(1.dp, Color.White.copy(.8f), CircleShape)
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    if (current != null) {
-                        AppIcon(current.icon, Modifier.size(66.dp))
-                        Spacer(Modifier.height(10.dp))
-                        Text(current.label, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
-                        Text("برای اجرا لمس کنید", color = MutedInk, fontSize = 10.sp)
+                    if (music.available) {
+                        if (music.artwork != null) {
+                            Image(music.artwork.asImageBitmap(), contentDescription = "کاور آهنگ",
+                                modifier = Modifier.size(76.dp).clip(CircleShape).border(1.dp, Color.White, CircleShape))
+                        } else {
+                            Icon(Icons.Default.MusicNote, null, tint = Ink, modifier = Modifier.size(52.dp))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(music.title.ifBlank { "در حال پخش" }, color = Ink, fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
+                        Text(music.artist, color = MutedInk, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1)
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            IconButton(onClick = { MusicSessionBridge.previous() }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Default.SkipPrevious, "قبلی", tint = Ink)
+                            }
+                            IconButton(onClick = { MusicSessionBridge.toggle() }, modifier = Modifier.size(40.dp)) {
+                                Icon(if (music.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    if (music.playing) "مکث" else "پخش", tint = Ink, modifier = Modifier.size(27.dp))
+                            }
+                            IconButton(onClick = { MusicSessionBridge.next() }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Default.SkipNext, "بعدی", tint = Ink)
+                            }
+                        }
                     } else {
-                        Icon(Icons.Default.Apps, null, tint = MutedInk, modifier = Modifier.size(54.dp))
-                        Text("برنامه‌ای پیدا نشد", color = Ink)
+                        Icon(Icons.Default.MusicNote, null, tint = MutedInk, modifier = Modifier.size(42.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text("Music Orb", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                        Text("برای فعال‌سازی کنترل موسیقی لمس کنید", color = MutedInk, fontSize = 10.sp, textAlign = TextAlign.Center)
+                        TextButton(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }) { Text("فعال‌سازی دسترسی", color = MutedInk, fontSize = 11.sp) }
                     }
                 }
             }
