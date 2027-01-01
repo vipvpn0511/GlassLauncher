@@ -24,24 +24,25 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build optimized release APK
+        run: gradle --no-daemon assembleRelease
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GlassLauncher-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: GlassLauncher-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
       - name: Publish direct APK release
         if: github.ref == 'refs/heads/feature/smart-glass-home'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-music-orb
-          name: GlassLauncher Music Orb 0.1.0
+          tag_name: v0.1.1-music-orb
+          name: GlassLauncher Music Orb 0.1.1
           body: |
-            GlassLauncher debug APK with Music Orb, media controls, battery percentage, and saved glass transparency.
+            GlassLauncher optimized release APK with Music Orb, media controls, battery percentage, and saved glass transparency.
             Built from feature/smart-glass-home.
           files: app/build/outputs/apk/debug/*.apk
+          overwrite_files: true
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
