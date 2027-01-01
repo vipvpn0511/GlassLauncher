@@ -115,6 +115,7 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
             Brush.linearGradient(listOf(Color(0xFFF7F9FC), Color(0xFFE9EEF5), Color(0xFFF4F6FA)))
         )
     ) {
+        val orbSize = maxWidth * .72f
         Box(
             Modifier.size(maxWidth * 1.15f).align(Alignment.TopCenter).offset(y = (-maxWidth * .42f))
                 .background(Brush.radialGradient(listOf(Color(0x55FFFFFF), Color.Transparent)))
@@ -144,7 +145,7 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
             Spacer(Modifier.weight(1f))
 
             Box(
-                Modifier.sizeIn(maxWidth = maxWidth * .72f, maxHeight = maxWidth * .72f)
+                Modifier.size(orbSize)
                     .aspectRatio(1f).scale(scale).clip(CircleShape)
                     .background(
                         Brush.radialGradient(
