@@ -149,7 +149,7 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
                         color = Color.White.copy(glass),
                         shape = RoundedCornerShape(28.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(.35f)),
-                        modifier = Modifier.weight(1f).height(58.dp).clickable { launch(app) }
+                        modifier = Modifier.width(72.dp).height(58.dp).clickable { launch(app) }
                     ) {
                         Box(contentAlignment = Alignment.Center) { AppIcon(app.icon, Modifier.size(29.dp)) }
                     }
