@@ -97,10 +97,10 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
         Brush.linearGradient(listOf(Color(0xFF050816), Color(0xFF101A3A), Color(0xFF080D25)))
     )) {
         Box(Modifier.fillMaxSize().background(
-            Brush.radialGradient(listOf(Color(0x5530DCE8), Color.Transparent), center = Offset(size.width * .82f, size.height * .18f), radius = size.width * .75f)
+            Brush.radialGradient(listOf(Color(0x5530DCE8), Color.Transparent))
         ))
         Box(Modifier.fillMaxSize().background(
-            Brush.radialGradient(listOf(Color(0x557E55E8), Color.Transparent), center = Offset(size.width * .02f, size.height * .78f), radius = size.width * .72f)
+            Brush.radialGradient(listOf(Color(0x557E55E8), Color.Transparent))
         ))
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
