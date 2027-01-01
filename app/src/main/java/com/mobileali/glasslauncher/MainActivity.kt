@@ -1,6 +1,8 @@
 package com.mobileali.glasslauncher
 
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.BroadcastReceiver
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -86,11 +88,26 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("glass_launcher", android.content.Context.MODE_PRIVATE) }
     var selected by remember { mutableIntStateOf(0) }
+    var battery by remember { mutableIntStateOf(100) }
+    DisposableEffect(context) {
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: android.content.Context?, intent: Intent?) {
+                val level = intent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val scale = intent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+                if (level >= 0 && scale > 0) battery = (level * 100) / scale
+            }
+        }
+        context.registerReceiver(receiver, filter)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
     var query by remember { mutableStateOf(TextFieldValue("")) }
     var showAll by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var glass by remember { mutableFloatStateOf(0.52f) }
+    var glass by remember { mutableFloatStateOf(prefs.getFloat("glass_alpha", 0.52f)) }
     val filtered = remember(apps, query.text) {
         apps.filter { it.label.contains(query.text, ignoreCase = true) }
     }
@@ -141,6 +158,18 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
             Spacer(Modifier.height(18.dp))
             Text(time.format(Date(now)), color = Ink, fontSize = 58.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp)
             Text(date.format(Date(now)), color = MutedInk, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clip(RoundedCornerShape(18.dp))
+                    .background(Color.White.copy(.58f))
+                    .border(1.dp, Color.White, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 11.dp, vertical = 5.dp)
+            ) {
+                Text("باتری", color = MutedInk, fontSize = 10.sp)
+                Spacer(Modifier.width(6.dp))
+                Text("$battery٪", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
 
             Spacer(Modifier.weight(1f))
 
@@ -282,7 +311,7 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
                 text = {
                     Column {
                         Text("شفافیت شیشه")
-                        Slider(value = glass, onValueChange = { glass = it }, valueRange = .25f.. .85f)
+                        Slider(value = glass, onValueChange = { glass = it; prefs.edit().putFloat("glass_alpha", it).apply() }, valueRange = .25f.. .85f)
                         Text("طراحی خلوت با رنگ روشن و نقره‌ای", fontSize = 12.sp)
                     }
                 },
