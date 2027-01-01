@@ -12,8 +12,8 @@ android {
         applicationId = "com.mobileali.glasslauncher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     compileOptions {
@@ -26,13 +26,11 @@ android {
 
     buildTypes {
         release {
-            // Signed with the standard debug key so this standalone APK can be installed directly.
+            // Android debug certificate is used for direct sideload installation.
+            // This is suitable for personal testing, not Play Store distribution.
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt")
-            )
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
