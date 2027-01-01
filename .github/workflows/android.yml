@@ -1,4 +1,4 @@
-name: Android CI
+name: Android CI # validate latest Music Orb implementation
 
 on:
   push:
