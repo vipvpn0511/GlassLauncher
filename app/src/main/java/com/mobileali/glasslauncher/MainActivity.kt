@@ -175,12 +175,33 @@ private fun GlassHome(apps: List<LaunchApp>, launch: (LaunchApp) -> Unit) {
             Surface(Modifier.fillMaxSize(), color = Color(0xEE080E24)) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("همه برنامه‌ها", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("برنامه‌ها", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { showAll = false }) { Text("بستن") }
+                        TextButton(onClick = { showAll = false }) { Text("بازگشت") }
+                    }
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it; selected = 0 },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 18.dp),
+                        placeholder = { Text("نام برنامه را جستجو کنید", color = Color.White.copy(.48f)) },
+                        leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White.copy(.7f)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(26.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                            focusedBorderColor = Color.White.copy(.6f), unfocusedBorderColor = Color.White.copy(.24f),
+                            cursorColor = Color(0xFF70EAF0),
+                            focusedContainerColor = Color.White.copy(glass),
+                            unfocusedContainerColor = Color.White.copy(glass)
+                        )
+                    )
+                    if (filtered.isEmpty()) {
+                        Box(Modifier.fillMaxWidth().padding(top = 36.dp), contentAlignment = Alignment.Center) {
+                            Text("برنامه‌ای پیدا نشد", color = Color.White.copy(.65f))
+                        }
                     }
                     LazyVerticalGrid(columns = GridCells.Adaptive(76.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        gridItems(apps) { app ->
+                        gridItems(filtered) { app ->
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { launch(app); showAll = false }.padding(6.dp)) {
                                 AppIcon(app.icon, Modifier.size(42.dp))
                                 Text(app.label, color = Color.White, fontSize = 11.sp, maxLines = 1)
